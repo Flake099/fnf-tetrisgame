@@ -49,7 +49,7 @@ public class gamefunction {
           board[row] = new blockType[COLS];
       }
  
-          current = random ();
+          current = random();
           held = null;
           Holdable = true;
           lines = 0;
@@ -75,12 +75,58 @@ public class gamefunction {
     		  
       }
       
-      public void movable(blocks block, int horizontalChange, int verticalChange){
-    	  
+      public boolean movable(blocks block, int horizontalChange, int verticalChange, boolean[][] shape){
+    	  return !collision(block, current.x + horizontalChange, current.y + verticalChange, shape);
     	  
       }
       
-      public void collision() {
+      public boolean collision(blocks block, int horizontalChange, int verticalChange, boolean[][] shape) {
+    	  for (int ROWS = 0; ROWS < shape.length; ROWS++) {
+              for (int COLS = 0; COLS < shape[ROWS].length; COLS++) {
+            	  if(shape[ROWS][COLS]) {
+            		  continue;
+            	  }
+            	  int boardCols = block.x + COLS + horizontalChange;
+                  int boardRows = block.y + ROWS + verticalChange;
+                  
+                  if (boardCols < 0 || boardCols >= COLS || boardRows >= ROWS) {
+                	  return true;
+                  }
+                  
+                 if (boardRows >=0 && board[boardRows][boardCols] != null) {
+                	 return true;
+                 }
+            	  }
+              }
+    	  return false;
+
+      }
+      public void SpawnBlock() {
+    	  
+      }
+      public void lockpiece() {
+    	  for (int ROWS = 0; ROWS < current.shape.length; ROWS++) {
+              for (int COLS = 0; COLS < current.shape[ROWS].length; COLS++) {
+            	  if(current.shape[ROWS][COLS] == 0) {
+            		  continue;
+            	  }
+            	  int boardCols = current.x + COLS;
+                  int boardRows = current.y + ROWS;
+                  if (boardRows >= 0) {
+                      board[boardRows][boardCols] = current.type;
+                  }
+            	  }
+              }
+    	  
+    	  clearRows(); {
+    		  if(isRunning) {
+    			  SpawnBlock();
+    		  }
+    	  }
+      }
+
+      
+      public void clearRows() {
     	  
       }
       
@@ -92,14 +138,11 @@ public class gamefunction {
     	   move(1);
        }
        
-         public void lockpiece()
-         {
-        	 
-         }
+        
        public void down(int verticalChange) {
     	  if(isRunning) return; {
     		  
-    		if (movable) {
+    		if (movable(current, 0, 1, null)) {
     			current.y++;
     		} else {
     			lockpiece();
@@ -111,7 +154,7 @@ public class gamefunction {
     	   
     	   if(isRunning) return; {
      		  
-       		while (Holdable) {
+       		while (movable(current, 0, 1, null)) {
        			current.y++;
        			rowsdropped++;
        		}
@@ -121,10 +164,15 @@ public class gamefunction {
        
        
        
-       public void rotate() {
-    	   if(isRunning) {
-    		  int i = matrix.length;
-    		  boolean[][] = 
+       public boolean[][] rotate(boolean[][] shape) {
+    	   boolean[][] rotate = new boolean[shape[0].length][shape.length];
+    	   for (int ROWS = 0; ROWS < current.shape.length; ROWS++) {
+               for (int COLS = 0; COLS < current.shape[ROWS].length; COLS++) {
+            	   rotate[COLS][shape.length - 1 - ROWS] = shape[ROWS][COLS];
+               }
+    	   }
+    	   return rotate;
+    	  
     	   }
        
     	   
