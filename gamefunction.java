@@ -287,7 +287,7 @@ public class gamefunction {
 
        }
 
-       public int getUpcomingPieceCount() {
+       public int getUpcomingblockCount() {
            return upcoming.size();
        }
 

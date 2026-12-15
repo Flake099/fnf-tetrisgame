@@ -88,7 +88,7 @@ public class blocks {
 		
 		public int getHeight() {
 				return shape.length;
-			}
+		}
 		
 	}
 
