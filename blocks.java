@@ -71,6 +71,12 @@ public class blocks {
 				};
 				color = Color.GREEN;
 				break;
+		case X:
+		  shape = new int[][]{
+				  {1,0,1},{0,1,0},{1,0,1}
+		       };
+		       color = Color.WHITE;
+		    		   break;
 							
 			default:
 				throw new IllegalArgumentException("Invalid block type: " + type);

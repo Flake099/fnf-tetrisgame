@@ -18,15 +18,13 @@ public class gamefunction {
 	private static final int revengevaule_lines = 5;
 	private final RVM RevengeVauleManager = new RVM();
 	
-	private int RotateLocktill;
-	private int invisbletill;
-	private int invertcontroltill;
-	private int fastdroptill;
-	private int slowdroptill;
-	private int singlepiecetill;
-	private int holdblocktill;
-	private int nolinetill;
-	private int RVwarningtill;
+	private long RotateLocktill;
+	private long invisbletill;
+	private long invertcontroltill;
+	private long dropspeedtill;
+	private double dropspeedmultiplier = 1.0;
+	private boolean Xblock;
+	private long RVwarningtill;
 	private String RVwarning = "";
 
 	private Random random  = new Random();
@@ -35,7 +33,6 @@ public class gamefunction {
 	private blocks current;
 	private blocks held;
 	
-	private boolean Holdable;
 	private boolean isRunning;
 	
 	private int lines;
@@ -51,19 +48,19 @@ public class gamefunction {
       }
  
           current = random();
+          upcoming.clear();
+          queue();
+          current = upcoming.remove(0);
           held = null;
-          Holdable = true;
           lines = 0;
           score = 0;
           speed = 1.0;
           RotateLocktill = 0;
           invisbletill = 0;
           invertcontroltill = 0;
-          fastdroptill = 0;
-          slowdroptill = 0;
-          singlepiecetill = 0;
-          holdblocktill = 0;
-          nolinetill = 0;
+          dropspeedtill = 0;
+          dropspeedmultiplier = 1.0;
+          Xblock = false;
           RVwarningtill = 0;
           RVwarning = "";
           isRunning = true;
@@ -114,27 +111,40 @@ public class gamefunction {
       public blocks random() {
 
     	    blocks.blockType[] types = blocks.blockType.values();
-    	    int randomIndex = random.nextInt(types.length);
+    	    int randomIndex = random.nextInt(types.length - 1);
     	    blocks.blockType randomType = types[randomIndex];
     	    return new blocks(randomType); 
     	  }
       
       public void SpawnBlock() {
-    	  current = random();
+    	  
+    	  if (Xblock) {
+              current = new blocks (blocks.blockType.X);
+              Xblock = false;
+          } else {
+    	  if (upcoming.isEmpty()) {
+    	        queue();
+    	    }
+
+    	    current = upcoming.remove(0);
+    	    queue();
+    	
     	  current.x = (COLS - current.shape[0].length) / 2;
     	  current.y = 0;
-    	  Holdable = true;
+    	  
     	if(collision(current, 0, 0, current.shape)){
     		endgame();
     	}
+    	
+    
     	  
       }
-      
-      public void holdblock() {
-    	  if(!Holdable || !isRunning) {
-    		  
-    	  }
       }
+      
+      void queueXblock() {
+  		Xblock = true;
+  	}
+     
       public void lockblock() {
     	  for (int row = 0; row < current.shape.length; row++) {
               for (int col = 0; col < current.shape[row].length; col++) {
@@ -171,10 +181,10 @@ public class gamefunction {
                   }
     		  }
     		  if (rowisfull) {
-    			  for (int moverow = row - 1; moverow > 0; row--) {
+    			  for (int moverow = row; moverow > 0; moverow--) {
     				  board[moverow] = board[moverow - 1];
     			  }
-    			  board[0] = new blockType[COLS];
+    			  board[0] = new blocks.blockType[COLS];
     			  clearedrows++;
     			  row++;
     		  }
@@ -189,22 +199,30 @@ public class gamefunction {
     	  int RVP = linestotal / revengevaule_lines;
     	  int RVR = lines / revengevaule_lines;
     	  for (int count = RVP; count < RVR; count++) {
-              RevengeVauleManager.applyRandomRevengeVaule(this);
+              RevengeVauleManager.applyRevenageVaule(this);
               if (!isRunning) 
             	  break;
     	  }
       }
       
        public void left() {
+    	   if (System.currentTimeMillis() < invertcontroltill) {
+    		   move(1);
+       } else {
     	   move(-1);
+       }
        }
        
        public void right() {
+    	   if (System.currentTimeMillis() < invertcontroltill) {
+    		   move(-1);
+       } else {
     	   move(1);
+       }
        }
        
         
-       public void down(int verticalChange) {
+       public void down() {
     	  if(!isRunning) return; {
     		  
     		if (movable(current, 0, 1, current.shape)) {
@@ -228,15 +246,25 @@ public class gamefunction {
        	  }
        
        
-       
+       public void rotated() {
+    	   if (!isRunning || System.currentTimeMillis() < RotateLocktill) return;
+    	   
+    	   int[][] rotated = rotate(current.shape);
+
+    	    if (movable(current, 0, 0, rotated)) {
+    	        current.shape = rotated;
+    	        return;
+    	    }
+    	        
+       }
        public int[][] rotate(int[][] shape) {
-    	   int[][] rotate = new int[shape[0].length][shape.length];
+    	   int[][] Rotate = new int[shape[0].length][shape.length];
     	   for (int row = 0; row < shape.length; row++) {
                for (int col = 0; col < shape[row].length; col++) {
-            	   rotate[col][shape.length - 1 - row] = shape[row][col];
+            	   Rotate[col][shape.length - 1 - row] = shape[row][col];
                }
     	   }
-    	   return rotate;
+    	   return Rotate;
     	  
     	   }
        
@@ -248,28 +276,24 @@ public class gamefunction {
     		   return board;
     		   
     	   }
-       void setRotationLockedUntil(int time) {
-    	   RotateLocktill = time;
+       void setRotationLockedUntil(long duration_RVtillend) {
+    	   RotateLocktill = duration_RVtillend;
        }
 
-       void setBoardInvisibleUntil(int time) {
+       void setBoardInvisibleUntil(long time) {
     	   invisbletill = time;
        }
        
-       void setslowdroptill(int time) {
-    	   slowdroptill = time;
-    	 }
-    	void setsinglepiecetill(int time) {
-    		singlepiecetill = time;
-    	  }
-    	 void setholdblocktill(int time) {
-    		holdblocktill = time;
-    	 }
-    	void setnolinetill(int time) {
-    		 nolinetill = time;
-      }
+       void setControlsInvertedUntil(long time) {
+    	   invertcontroltill = time;
+       }
+       
+       void setDropSpeed(double multiplier, long until) {
+    	    dropspeedtill = until;
+    		dropspeedmultiplier = multiplier;
+       }
 
-       void setRVWarning(String message, int until) {
+       void setRVWarning(String message, long until) {
     	   RVwarning = message;
     	   RVwarningtill = until;
        }
@@ -308,43 +332,37 @@ public class gamefunction {
        }
 
        public int getDroptime() {
-           return (int) Math.max(50, droptime / speed);
-       }
+
+    	    double multiplier = dropspeedmultiplier;
+
+    	    if (System.currentTimeMillis() >= dropspeedtill) {
+    	        multiplier = 1.0;
+    	    }
+    	    return (int) Math.max(50,droptime / (speed * multiplier));
+    	}
 
        public boolean GotisRunning() {
            return isRunning;
        }
-       public int GetRotateLocktill() {
+       public long GetRotateLocktill() {
       	 return RotateLocktill;
         }
        
        public boolean isBoardVisible() {
            return System.currentTimeMillis() >= invisbletill;
        }
-         public int Getinvisbletill() {
+         public long Getinvisbletill() {
            return invisbletill;
          }
      
-     	 public int Getinvertcontroltill() {
+     	 public long Getinvertcontroltill() {
      		return invertcontroltill;
      	 }
-     	 public int Getfastdroptill() {
-     		return fastdroptill;
+     	 public long GetDropSpeed() {
+     		 return dropspeedtill;
      	 }
-     	 public int Getslowdroptill() {
-     		return slowdroptill;
-     	 }
-     	  public int Getsinglepiecetill() {
-     		return singlepiecetill;
-     	  }
-     	 public int Getholdblocktill() {
-     		return holdblocktill;
-     	 }
-     	public int Getnolinetill() {
-     		return nolinetill;
-       }
-
-       public int GetRVuntill() {
+     	 
+       public long GetRVuntill() {
            return RVwarningtill;
        }
 

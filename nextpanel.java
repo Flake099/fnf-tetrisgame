@@ -10,7 +10,7 @@ final class nextpanel extends JPanel {
 	
 	nextpanel(gamefunction game) {
 		this.game = game;
-		setPreferredSize(new Dimension(240, 6 * 80));
+		setPreferredSize(new Dimension(240, 6 *(gamefunction.HEIGHT/6)));
 		setBackground(Color.BLACK);
 		
 	}
@@ -19,8 +19,8 @@ final class nextpanel extends JPanel {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         
-        int heightpreview = 80;
-        int lengthpreview = 20;
+        int heightpreview = (gamefunction.HEIGHT/6);
+        int lengthpreview = 40;
 	
 	
 	for (int index = 0; index < game.getUpcomingblockCount(); index++) {
