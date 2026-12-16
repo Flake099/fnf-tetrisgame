@@ -21,17 +21,17 @@ public enum RVN {
     
     private static final RVN[] ACTIVE_REVENEGEVAULE = {
     		ROTATION_LOCK,
-    		GARBAGE_ROWS,
+    		//GARBAGE_ROWS,
     		HIDDEN_BOARD,
     		INVERTED_CONTROLS,
     		FAST_DROP,
     		SLOW_DROP,
-    		ONE_PIECE,
-    		HOLD_BLOCK,
-    		CLEAR_PIECE,
+    		//ONE_PIECE,
+    		//HOLD_BLOCK,
+    		//CLEAR_PIECE,
     		X_PIECE,
-    		NO_LINEUP,
-    		TIMER_PRESSURE
+    		//NO_LINEUP,
+    		//TIMER_PRESSURE
     };
     
     RVN(String description) {

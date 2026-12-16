@@ -5,7 +5,7 @@ import java.awt.*;
 public class blocks {
 	
 	enum blockType {
-		Straight, Square, L, backwardsL, T, Z, backwardsZ
+		Straight, Square, L, backwardsL, T, Z, backwardsZ, X
 	}
 
 	
@@ -15,12 +15,8 @@ public class blocks {
 		public int[][] shape;
 		
 		
-		blocks(blockType type, int x, int y, Color color, int[][] shape) {
+		blocks(blockType type) {
 			this.type = type;
-			this.x = x;
-			this.y = y;
-			this.color = color;
-			this.shape = shape;
 		
 		
 		switch(type) {
@@ -75,6 +71,12 @@ public class blocks {
 				};
 				color = Color.GREEN;
 				break;
+		case X:
+		  shape = new int[][]{
+				  {1,0,1},{0,1,0},{1,0,1}
+		       };
+		       color = Color.WHITE;
+		    		   break;
 							
 			default:
 				throw new IllegalArgumentException("Invalid block type: " + type);
@@ -92,7 +94,7 @@ public class blocks {
 		
 		public int getHeight() {
 				return shape.length;
-			}
+		}
 		
 	}
 
